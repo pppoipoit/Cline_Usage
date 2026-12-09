@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cline-usage"
+dynamic = ["version"]
+description = "Local dashboard for Cline (VS Code) usage & cost — totals by model, day & hour, charts, monthly budget, CSV export. Pure Python stdlib, single-file Windows .exe"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = []          # ตั้งใจให้ไม่มี dependency ตอนรัน — ใช้ stdlib อย่างเดียว
+license = {file = "LICENSE"}
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3 :: Only",
+    "Operating System :: Microsoft :: Windows",
+    "Environment :: Win32 (MS Windows)",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.6", "pillow>=10", "vermin>=1.6"]
+build = ["pyinstaller>=6.10"]
+
+[project.scripts]
+cline-usage = "cline_usage.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "cline_usage.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cline_usage = ["web/*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py38"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "UP007", "UP045"]
