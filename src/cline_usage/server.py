@@ -225,8 +225,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802
         path = self.path.split("?", 1)[0]
         if path == "/api/bye":  # sendBeacon ตอนปิดแท็บ
+            self._discard_body()  # อ่านและทิ้ง body ก่อนตอบทุกกรณี (กัน connection abort บน Windows)
             if not (self._host_ok() and self._origin_ok()):
-                self._discard_body()
                 return self._send(403, b"forbidden", "text/plain")
             S.bye_at = time.time()
             return self._send(204, b"", "text/plain")
