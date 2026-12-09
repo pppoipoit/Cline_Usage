@@ -1,0 +1,43 @@
+# หมายเหตุ: ไฟล์นี้ยังไม่เคยรันจริง (ดู docs/development.md > ข้อจำกัดที่ยังไม่ได้ทดสอบ)
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.8", "3.10", "3.12"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check src tests scripts
+      - run: vermin --no-tips --violations --target=3.8- src scripts packaging
+      - run: python -m pytest
+
+  build-exe:
+    # บิลด์ .exe เมื่อมี tag เวอร์ชัน (v2.1.0 ฯลฯ)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[build,dev]"
+      - run: python scripts/build_exe.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClineUsage-windows
+          path: dist/*

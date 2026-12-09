@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cline Usage Dashboard</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--ink:#1a2036;--muted:#6a7389;--line:#e5e8f2;--accent:#6c5ce7;--accent2:#00b8d9;--good:#12a579;--bad:#e03a3a;--warn:#e59400;--shadow:0 8px 28px rgba(35,45,100,.08);--soft:#f6f7fc}
+[data-theme=dark]{--bg:#0e1120;--card:#161a2e;--ink:#e9ecf8;--muted:#9aa3bf;--line:#262c47;--shadow:0 8px 28px rgba(0,0,0,.4);--soft:#1b2038;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.55 'Prompt','Leelawadee UI','Segoe UI','Noto Sans Thai',Tahoma,sans-serif;
+ background:radial-gradient(1100px 460px at 8% -8%,rgba(108,92,231,.16),transparent 60%),radial-gradient(900px 420px at 100% 0,rgba(0,184,217,.13),transparent 55%),var(--bg);background-attachment:fixed;min-height:100vh}
+.wrap{max-width:1320px;margin:0 auto;padding:22px 20px 60px}
+button,select,input{font:inherit;color:inherit}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px 20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);box-shadow:0 8px 20px rgba(35,45,100,.16)}
+.logo img{width:30px;height:30px;display:block}
+h1{margin:0;font-size:22px;letter-spacing:.2px}
+.sub{color:var(--muted);font-size:12.5px;margin-top:1px}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:12px;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);border-color:var(--accent)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;font-weight:600;box-shadow:0 6px 16px rgba(108,92,231,.3)}
+.btn[disabled]{opacity:.6;cursor:wait;transform:none}
+.btn.icon{padding:8px 11px}
+select{border:1px solid var(--line);background:var(--card);padding:8px 10px;border-radius:12px;cursor:pointer;max-width:290px}
+input[type=date],input[type=number]{border:1px solid var(--line);background:var(--card);padding:7px 9px;border-radius:12px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--good)}
+.chip.err{color:var(--bad)}.chip.err .dot{background:var(--bad)}
+.chip.busy .dot{background:var(--warn);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.spin{display:inline-block;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;transition:.15s}
+.pill:hover{border-color:var(--accent)}
+.pill.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;font-weight:600}
+.chk{display:flex;align-items:center;gap:6px;color:var(--muted);cursor:pointer;user-select:none}
+.banner{border-radius:14px;padding:12px 16px;margin-bottom:14px;border:1px solid;font-size:13.5px}
+.banner.warn{background:rgba(229,148,0,.1);border-color:rgba(229,148,0,.45)}
+.banner.bad{background:rgba(224,58,58,.09);border-color:rgba(224,58,58,.45)}
+.banner code{background:var(--soft);padding:1px 6px;border-radius:6px;word-break:break-all}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.kpi .l{color:var(--muted);font-size:12.5px}
+.kpi .v{font-size:27px;font-weight:700;margin:3px 0 2px;letter-spacing:-.3px}
+.kpi .s{font-size:12.5px;color:var(--muted)}
+.up{color:var(--bad)}.down{color:var(--good)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-bottom:14px}
+.c8{grid-column:span 8}.c4{grid-column:span 4}.c6{grid-column:span 6}.c12{grid-column:span 12}
+@media(max-width:1000px){.c8,.c4,.c6{grid-column:span 12}}
+h2{margin:0 0 2px;font-size:15.5px}
+.hint{color:var(--muted);font-size:12px;margin-bottom:10px}
+.chart{position:relative;height:300px}
+.chart.sm{height:250px}
+.nochart{display:none;padding:30px;text-align:center;color:var(--muted)}
+.scroll{overflow:auto;max-height:420px;border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 10px;text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);color:var(--muted);font-weight:500;font-size:12px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;z-index:1}
+th.n,td.n{text-align:right;font-variant-numeric:tabular-nums}
+th.on{color:var(--accent)}
+tbody tr{border-bottom:1px solid var(--line)}
+tbody tr:hover{background:var(--soft)}
+tfoot td{font-weight:600;border-top:2px solid var(--line);position:sticky;bottom:0;background:var(--card)}
+td.b{font-weight:600}
+.nm{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.tag{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:11.5px;color:var(--muted)}
+.free{color:var(--good);font-weight:600}
+.bar{width:90px;height:7px;border-radius:9px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.ins{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.ins li{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.budget{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12px;color:var(--muted);white-space:nowrap}
+.budget input{width:62px;padding:4px 7px}
+.meter{height:7px;border-radius:9px;background:var(--soft);margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:9px;background:var(--good);width:0}
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty .big{font-size:46px}
+footer{color:var(--muted);font-size:12px;margin-top:18px;text-align:center}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <div class="logo"><img src="/assets/logo.png" alt="Cline"></div>
+      <div><h1>Cline Usage Dashboard</h1><div class="sub" id="acct">กำลังโหลด…</div></div>
+    </div>
+    <div class="actions">
+      <span class="chip" id="chip"><span class="dot"></span><span id="chipTxt">…</span></span>
+      <select id="auto" title="รีเฟรชอัตโนมัติ">
+        <option value="0">Auto-sync: ปิด</option><option value="60">ทุก 1 นาที</option><option value="300">ทุก 5 นาที</option><option value="900">ทุก 15 นาที</option>
+      </select>
+      <button class="btn primary" id="btnSync">⟳ ซิงก์ข้อมูล</button>
+      <button class="btn" id="btnFull" title="ล้าง cache แล้วดึงใหม่ทั้งหมด (ช้ากว่า)">ดึงใหม่ทั้งหมด</button>
+      <button class="btn" id="btnCsv" title="ส่งออกข้อมูลที่กรองอยู่เป็น CSV">⬇ CSV</button>
+      <button class="btn icon" id="btnTheme" title="สลับโหมดมืด/สว่าง">🌙</button>
+      <button class="btn icon" id="btnQuit" title="ปิดโปรแกรม">⏻</button>
+    </div>
+  </div>
+
+  <div id="banners"></div>
+
+  <div class="filters">
+    <div class="pills" id="pills">
+      <button class="pill" data-p="today">วันนี้</button>
+      <button class="pill" data-p="yesterday">เมื่อวาน</button>
+      <button class="pill" data-p="7d">7 วัน</button>
+      <button class="pill" data-p="30d">30 วัน</button>
+      <button class="pill" data-p="month">เดือนนี้</button>
+      <button class="pill" data-p="all">ทั้งหมด</button>
+      <button class="pill" data-p="custom">กำหนดเอง</button>
+    </div>
+    <span id="customBox" style="display:none"><input type="date" id="dFrom"> – <input type="date" id="dTo"></span>
+    <select id="combo"><option value="all">ทุกโมเดล</option></select>
+    <label class="chk"><input type="checkbox" id="paid"> เฉพาะที่มีค่าใช้จ่าย</label>
+  </div>
+
+  <div id="main"></div>
+  <footer id="foot"></footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=86400000;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nf=new Intl.NumberFormat('en-US');
+const fInt=n=>nf.format(Math.round(n));
+const fTok=n=>{const a=Math.abs(n);if(a>=1e9)return(n/1e9).toFixed(2)+'B';if(a>=1e6)return(n/1e6).toFixed(a>=1e8?0:1)+'M';if(a>=1e3)return(n/1e3).toFixed(1)+'K';return String(Math.round(n))};
+const fUsd=n=>{if(!n)return'$0';const a=Math.abs(n),d=a>=1?2:4;return'$'+n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
+const fPct=n=>(n*100).toFixed(1)+'%';
+const p2=n=>String(n).padStart(2,'0');
+const sod=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const fTime=t=>{const d=new Date(t);return p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
+const ago=ms=>{const s=Math.max(0,(Date.now()-ms)/1000);if(s<20)return'เมื่อสักครู่';if(s<3600)return Math.round(s/60)+' นาทีที่แล้ว';if(s<86400)return Math.round(s/3600)+' ชม.ที่แล้ว';return Math.round(s/86400)+' วันที่แล้ว'};
+const PAL=['#6c5ce7','#00b8d9','#12a579','#f59f00','#e64980','#4c6ef5','#82c91e','#ff6b6b','#868e96'];
+
+let D=null,M={},charts={},busy=false,autoTimer=null;
+const S={period:store.get('period','30d'),from:'',to:'',combo:'all',paid:false,sortK:'usd',sortDir:-1};
+
+/* ───────── ช่วงเวลา ───────── */
+function range(){
+  const now=Date.now(),t0=sod(now);
+  switch(S.period){
+    case'today':return{from:t0,to:t0+DAY,label:'วันนี้',prev:[t0-DAY,t0]};
+    case'yesterday':return{from:t0-DAY,to:t0,label:'เมื่อวาน',prev:[t0-2*DAY,t0-DAY]};
+    case'7d':return{from:t0-6*DAY,to:Infinity,label:'7 วันล่าสุด',prev:[t0-13*DAY,t0-6*DAY]};
+    case'30d':return{from:t0-29*DAY,to:Infinity,label:'30 วันล่าสุด',prev:[t0-59*DAY,t0-29*DAY]};
+    case'month':{const m=new Date();m.setDate(1);m.setHours(0,0,0,0);const f=m.getTime(),pm=new Date(f);pm.setMonth(pm.getMonth()-1);
+      return{from:f,to:Infinity,label:'เดือนนี้',prev:[pm.getTime(),pm.getTime()+(now-f)]}}
+    case'custom':{const f=S.from?new Date(S.from+'T00:00:00').getTime():0;const t=S.to?new Date(S.to+'T00:00:00').getTime()+DAY:Infinity;
+      return{from:f,to:t,label:'ช่วงที่เลือก',prev:(f&&t!==Infinity)?[f-(t-f),f]:null}}
+    default:return{from:0,to:Infinity,label:'ทั้งหมด',prev:null};
+  }
+}
+function pick(from,to){
+  const out=[];
+  for(const r of D.rows){
+    if(r[0]<from||r[0]>=to)continue;
+    if(S.combo!=='all'&&(r[1]+'|'+r[2])!==S.combo)continue;
+    if(S.paid&&!(r[6]>0))continue;
+    out.push(r);
+  }
+  return out;
+}
+/* r = [ts, modelIdx, providerIdx, prompt, completion, cached, usd, isFee] */
+function sum(rows){
+  const t={req:0,prompt:0,fresh:0,cached:0,comp:0,total:0,usd:0,fees:0,feeUsd:0};
+  for(const r of rows){
+    t.usd+=r[6];
+    if(r[7]){t.fees++;t.feeUsd+=r[6];continue}
+    t.req++;t.prompt+=r[3];t.cached+=r[5];t.fresh+=r[3]-r[5];t.comp+=r[4];t.total+=r[3]+r[4];
+  }
+  return t;
+}
+const label=r=>D.models[r[1]]+' · '+D.providers[r[2]];
+
+/* ───────── วาดทั้งหน้า ───────── */
+function killCharts(){for(const k of Object.keys(charts)){try{charts[k].destroy()}catch(e){}delete charts[k]}}
+function render(){
+  killCharts(); // ต้องเคลียร์กราฟเก่าก่อนแทน DOM ไม่งั้น Chart.js error ตอน resize
+  const main=$('#main');
+  const meta=D.meta;
+  // header
+  const lastRow=D.rows.length?D.rows[D.rows.length-1][0]:null;
+  $('#acct').textContent=(meta.email?meta.email+' • ':'')+(D.rows.length?fInt(D.rows.length)+' แถว • ข้อมูลถึง '+fTime(lastRow).slice(0,5)+' '+fTime(lastRow).slice(6,11):'ยังไม่มีข้อมูล');
+  // banners
+  let b='';
+  if(!meta.has_key)b+=`<div class="banner warn">🔑 <b>ยังไม่พบ API key</b> — ตอนนี้แสดงเฉพาะข้อมูลที่เซฟไว้ใน CSV เดิม วางคีย์เต็มไว้ที่ไฟล์ <code>${esc(meta.key_file)}</code> (หรือตั้ง env <code>CLINE_API_KEY</code>) แล้วรีสตาร์ตโปรแกรมเพื่อซิงก์ข้อมูลใหม่</div>`;
+  if(meta.error)b+=`<div class="banner bad">⚠️ <b>ซิงก์ไม่สำเร็จ:</b> ${esc(meta.error).replace(/\n/g,'<br>')}</div>`;
+  if(meta.warn)b+=`<div class="banner warn">ℹ️ ${esc(meta.warn)}</div>`;
+  if(meta.has_key&&lastRow&&Date.now()-lastRow>2*DAY&&!meta.syncing&&!meta.error)b+=`<div class="banner warn">📅 ข้อมูลล่าสุดในเครื่องคือ ${esc(dayKey(lastRow))} — กด <b>ซิงก์ข้อมูล</b> เพื่อดึงของใหม่</div>`;
+  $('#banners').innerHTML=b;
+
+  if(!D.rows.length){
+    main.innerHTML=`<div class="card empty"><div class="big">📭</div><h2>ยังไม่มีข้อมูล usage</h2><p>${meta.has_key?'กด “ซิงก์ข้อมูล” เพื่อดึงข้อมูลจาก Cline':'วาง API key ก่อน แล้วรีสตาร์ตโปรแกรม'}</p></div>`;
+    return;
+  }
+
+  const R=range(),rows=pick(R.from,R.to),t=sum(rows);
+  const prevT=R.prev?sum(pick(R.prev[0],R.prev[1])):null;
+  const delta=(a,b)=>{if(!prevT||!b)return'';const d=(a-b)/b;return`<span class="${d>0?'up':'down'}">${d>0?'▲':'▼'} ${Math.abs(d*100).toFixed(0)}%</span> เทียบช่วงก่อนหน้า`};
+  const hit=t.prompt?t.cached/t.prompt:0;
+
+  // เดือนนี้ + คาดการณ์ + งบ
+  const now=Date.now(),m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);
+  const mStart=m0.getTime(),dim=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate();
+  let monthUsd=0;for(const r of D.rows)if(r[0]>=mStart)monthUsd+=r[6];
+  const elapsed=Math.max((now-mStart)/DAY,0.5),proj=monthUsd/elapsed*dim;
+  const budget=parseFloat(store.get('budget','0'))||0;
+  const pctB=budget?Math.min(monthUsd/budget,1.5):0;
+
+  main.innerHTML=`
+  <div class="kpis">
+    <div class="card kpi"><div class="l">💸 ค่าใช้จ่าย • ${esc(R.label)}</div><div class="v">${fUsd(t.usd)}</div><div class="s">${delta(t.usd,prevT&&prevT.usd)||'—'}</div></div>
+    <div class="card kpi"><div class="l">🔁 Requests</div><div class="v">${fInt(t.req)}</div><div class="s">${delta(t.req,prevT&&prevT.req)||'เฉลี่ย '+(t.req?fUsd(t.usd/t.req):'—')+' / request'}</div></div>
+    <div class="card kpi"><div class="l">🧮 Tokens รวม</div><div class="v" title="${fInt(t.total)}">${fTok(t.total)}</div><div class="s">ใหม่ ${fTok(t.fresh)} • cache ${fTok(t.cached)} • out ${fTok(t.comp)}</div></div>
+    <div class="card kpi"><div class="l">⚡ Cache hit</div><div class="v">${fPct(hit)}</div><div class="s">ของ input tokens ทั้งหมด</div></div>
+    <div class="card kpi"><div class="l">💰 ต่อ 1M tokens</div><div class="v">${t.total&&t.usd?fUsd(t.usd/t.total*1e6):'—'}</div><div class="s">${t.fees?'รวมค่าบริการอื่น '+fUsd(t.feeUsd)+' ('+t.fees+' ครั้ง)':'เฉลี่ยถ่วงน้ำหนักทุกโมเดล'}</div></div>
+    <div class="card kpi"><div class="l">📅 เดือนนี้ทั้งหมด</div><div class="v">${fUsd(monthUsd)}</div><div class="s">คาดสิ้นเดือน ≈ <b>${fUsd(proj)}</b></div>
+      <div class="meter"><i style="width:${Math.min(pctB*100,100)}%;background:${pctB>=1?'var(--bad)':pctB>=.8?'var(--warn)':'var(--good)'}"></i></div>
+      <div class="budget">งบ $<input type="number" id="budget" min="0" step="1" value="${budget||''}" placeholder="ตั้งงบ">${budget?'• ใช้ไป '+(monthUsd/budget*100).toFixed(0)+'%':''}</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card c8"><h2>📈 ค่าใช้จ่ายและ tokens รายวัน</h2><div class="hint">แท่ง = ค่าใช้จ่าย (USD) • เส้น = tokens รวม (ล้าน)</div><div class="chart"><canvas id="cDaily"></canvas></div><div class="nochart">โหลด Chart.js ไม่ได้ (ต้องต่ออินเทอร์เน็ต) — ตารางด้านล่างยังใช้งานได้ตามปกติ</div></div>
+    <div class="card c4"><h2>🥧 สัดส่วนตามโมเดล</h2><div class="hint" id="hModel"></div><div class="chart"><canvas id="cModel"></canvas></div></div>
+  </div>
+  <div class="grid">
+    <div class="card c4"><h2>🧩 หน้าตา tokens</h2><div class="hint">input ใหม่ vs อ่านจาก cache vs output</div><div class="chart sm"><canvas id="cComp"></canvas></div></div>
+    <div class="card c4"><h2>🕒 ช่วงเวลาที่ใช้งาน</h2><div class="hint" id="hHour"></div><div class="chart sm"><canvas id="cHour"></canvas></div></div>
+    <div class="card c4"><h2>💡 ข้อสังเกต</h2><div class="hint">สรุปอัตโนมัติจากช่วงที่เลือก</div><ul class="ins" id="ins"></ul></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px"><h2>🤖 แยกตามโมเดล</h2><div class="hint">คลิกหัวตารางเพื่อเรียง • “ต่อ 1M” = ค่าใช้จ่าย ÷ tokens รวม × 1,000,000</div><div class="scroll"><table id="tModel"></table></div></div>
+  <div class="grid">
+    <div class="card c6"><h2>🔥 Request ที่แพงที่สุด 10 อันดับ</h2><div class="hint">ช่วยดูว่า context ยาวแค่ไหนที่ทำให้ค่าใช้จ่ายพุ่ง</div><div class="scroll"><table id="tTop"></table></div></div>
+    <div class="card c6"><h2>📆 สรุปรายวัน</h2><div class="hint">ไว้เทียบกับหน้า dashboard ของ Cline</div><div class="scroll"><table id="tDay"></table></div></div>
+  </div>`;
+
+  const bi=$('#budget');if(bi)bi.onchange=()=>{store.set('budget',String(Math.max(0,parseFloat(bi.value)||0)));render()};
+
+  const days=daily(rows,R);
+  drawTables(rows,t,days);
+  drawInsights(rows,t,days);
+  drawCharts(rows,t,days);
+}
+
+/* ───────── รายวัน ───────── */
+function daily(rows,R){
+  if(!rows.length)return[];
+  const m=new Map();
+  for(const r of rows){const k=dayKey(r[0]);let o=m.get(k);if(!o){o={usd:0,tok:0,req:0,fresh:0,cached:0,comp:0};m.set(k,o)}
+    o.usd+=r[6];if(!r[7]){o.req++;o.tok+=r[3]+r[4];o.fresh+=r[3]-r[5];o.cached+=r[5];o.comp+=r[4]}}
+  const first=sod(rows[0][0]),last=sod(rows[rows.length-1][0]);
+  const start=R.from>0?sod(Math.max(R.from,0)):first;
+  const end=(R.to===Infinity&&R.from===0)?last:Math.min(R.to===Infinity?Date.now():R.to-1,Date.now());
+  const out=[];
+  for(let d=new Date(Math.min(start,first));d.getTime()<=Math.max(sod(end),last);d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){
+    if(d.getTime()<Math.min(start,first))continue;
+    const k=dayKey(d.getTime()),o=m.get(k)||{usd:0,tok:0,req:0,fresh:0,cached:0,comp:0};
+    out.push({k,label:p2(d.getDate())+'/'+p2(d.getMonth()+1),...o});
+    if(out.length>800)break;
+  }
+  return out;
+}
+
+/* ───────── ตาราง ───────── */
+function drawTables(rows,t,days){
+  // by model
+  const mp=new Map();
+  for(const r of rows){if(r[7])continue;const k=label(r);let o=mp.get(k);
+    if(!o){o={m:D.models[r[1]],p:D.providers[r[2]],req:0,fresh:0,cached:0,comp:0,total:0,usd:0};mp.set(k,o)}
+    o.req++;o.fresh+=r[3]-r[5];o.cached+=r[5];o.comp+=r[4];o.total+=r[3]+r[4];o.usd+=r[6]}
+  const list=[...mp.values()];
+  const key=S.sortK,dir=S.sortDir;
+  list.sort((a,b)=>{const x=key==='m'?a.m.localeCompare(b.m):key==='per'?(a.total?a.usd/a.total:0)-(b.total?b.usd/b.total:0):a[key]-b[key];return x*dir||b.usd-a.usd});
+  const mx=Math.max(...list.map(o=>o.usd),1e-12);
+  const H=(k,txt,n)=>`<th class="${n?'n ':''}${S.sortK===k?'on':''}" data-k="${k}">${txt}${S.sortK===k?(S.sortDir<0?' ▼':' ▲'):''}</th>`;
+  $('#tModel').innerHTML=`<thead><tr>${H('m','โมเดล')}<th title="ผู้ให้บริการปลายทางที่ Cline ส่งต่อคำขอไปรันโมเดลจริง (เลือกโดยฝั่ง Cline ไม่ใช่การตั้งค่าของคุณ)">provider ⓘ</th>${H('req','req',1)}${H('fresh','input ใหม่',1)}${H('cached','cache hit',1)}${H('comp','output',1)}${H('total','รวม',1)}${H('usd','ค่าใช้จ่าย',1)}${H('per','ต่อ 1M',1)}<th>สัดส่วน</th></tr></thead><tbody>`+
+    list.map(o=>`<tr><td class="nm" title="${esc(o.m)}">${esc(o.m)}</td><td><span class="tag">${esc(o.p)}</span></td><td class="n">${fInt(o.req)}</td><td class="n">${fTok(o.fresh)}</td><td class="n">${fTok(o.cached)}</td><td class="n">${fTok(o.comp)}</td><td class="n">${fTok(o.total)}</td><td class="n b">${o.usd?fUsd(o.usd):'<span class="free">ฟรี</span>'}</td><td class="n">${o.usd&&o.total?fUsd(o.usd/o.total*1e6):'—'}</td><td><div class="bar"><i style="width:${o.usd/mx*100}%"></i></div></td></tr>`).join('')+
+    `</tbody><tfoot><tr><td>รวม</td><td></td><td class="n">${fInt(t.req)}</td><td class="n">${fTok(t.fresh)}</td><td class="n">${fTok(t.cached)}</td><td class="n">${fTok(t.comp)}</td><td class="n">${fTok(t.total)}</td><td class="n">${fUsd(t.usd)}</td><td class="n">${t.total&&t.usd?fUsd(t.usd/t.total*1e6):'—'}</td><td></td></tr></tfoot>`;
+  // top requests
+  const top=rows.filter(r=>r[6]>0).sort((a,b)=>b[6]-a[6]).slice(0,10);
+  $('#tTop').innerHTML=`<thead><tr><th>เวลา</th><th>โมเดล</th><th class="n">prompt</th><th class="n">cache%</th><th class="n">output</th><th class="n">ค่าใช้จ่าย</th></tr></thead><tbody>`+
+    (top.map(r=>`<tr><td>${fTime(r[0])}</td><td class="nm" title="${esc(label(r))}">${esc(r[7]?'(ค่าบริการอื่น)':D.models[r[1]])}</td><td class="n">${fTok(r[3])}</td><td class="n">${r[3]?Math.round(r[5]/r[3]*100)+'%':'—'}</td><td class="n">${fTok(r[4])}</td><td class="n b">${fUsd(r[6])}</td></tr>`).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--muted)">ไม่มีรายการที่มีค่าใช้จ่าย</td></tr>')+'</tbody>';
+  // daily
+  const dd=days.filter(d=>d.req||d.usd).reverse(); // ตารางโชว์เฉพาะวันที่มีการใช้งาน (กราฟยังโชว์ครบทุกวัน)
+  $('#tDay').innerHTML=`<thead><tr><th>วันที่</th><th class="n">req</th><th class="n">tokens</th><th class="n">cache hit</th><th class="n">ค่าใช้จ่าย</th></tr></thead><tbody>`+
+    dd.map(d=>`<tr><td>${d.k}</td><td class="n">${fInt(d.req)}</td><td class="n">${fTok(d.tok)}</td><td class="n">${d.fresh+d.cached?Math.round(d.cached/(d.fresh+d.cached)*100)+'%':'—'}</td><td class="n b">${d.usd?fUsd(d.usd):'<span style="color:var(--muted)">$0</span>'}</td></tr>`).join('')+'</tbody>';
+}
+document.addEventListener('click',e=>{
+  const th=e.target.closest('#tModel th[data-k]');if(!th)return;
+  const k=th.dataset.k;if(S.sortK===k)S.sortDir*=-1;else{S.sortK=k;S.sortDir=k==='m'?1:-1}render();
+});
+
+/* ───────── ข้อสังเกต ───────── */
+function drawInsights(rows,t,days){
+  const L=[];
+  const mp=new Map();for(const r of rows)if(r[6]>0){const k=label(r);mp.set(k,(mp.get(k)||0)+r[6])}
+  const top=[...mp.entries()].sort((a,b)=>b[1]-a[1])[0];
+  if(top&&t.usd)L.push(`🏆 <b>${esc(top[0])}</b> กินงบมากสุด ${fUsd(top[1])} (${fPct(top[1]/t.usd)} ของยอด)`);
+  const bd=days.filter(d=>d.usd>0).sort((a,b)=>b.usd-a.usd)[0];
+  if(bd)L.push(`📅 วันที่ใช้เยอะสุด: <b>${bd.k}</b> — ${fUsd(bd.usd)} จาก ${fInt(bd.req)} requests`);
+  if(t.req)L.push(`⚡ Cache hit ${fPct(t.prompt?t.cached/t.prompt:0)} — token ที่อ่านจาก cache ถูกกว่า input ปกติหลายเท่า ยิ่งสูงยิ่งประหยัด`);
+  if(t.req)L.push(`📏 context เฉลี่ย ~${fTok(t.prompt/t.req)} tokens/request — ถ้าเริ่ม task ใหม่บ่อยขึ้น context จะสั้นลงและถูกลง`);
+  const free=rows.filter(r=>!r[7]&&!(r[6]>0)).length;
+  if(t.req&&free)L.push(`🆓 ${fPct(free/t.req)} ของ requests ใช้โมเดลฟรี/ไม่มีค่าใช้จ่าย`);
+  $('#ins').innerHTML=L.length?L.map(x=>`<li>${x}</li>`).join(''):'<li>ยังไม่มีข้อมูลในช่วงนี้</li>';
+}
+
+/* ───────── กราฟ ───────── */
+function mk(id,cfg){
+  if(charts[id]){try{charts[id].destroy()}catch(e){}delete charts[id]}
+  const el=document.getElementById(id);if(!el)return;
+  if(!window.Chart){el.parentElement.style.display='none';const n=el.parentElement.nextElementSibling;if(n&&n.classList.contains('nochart'))n.style.display='block';return}
+  charts[id]=new Chart(el,cfg);
+}
+function drawCharts(rows,t,days){
+  if(window.Chart){Chart.defaults.color=css('--muted');Chart.defaults.font.family=getComputedStyle(document.body).fontFamily;Chart.defaults.borderColor=css('--line')}
+  const acc=css('--accent'),acc2=css('--accent2');
+  const lg={position:'bottom',labels:{usePointStyle:true,boxWidth:8,padding:12}};
+  mk('cDaily',{type:'bar',data:{labels:days.map(d=>d.label),datasets:[
+    {type:'bar',label:'ค่าใช้จ่าย (USD)',data:days.map(d=>+d.usd.toFixed(4)),backgroundColor:acc+'cc',hoverBackgroundColor:acc,borderRadius:6,yAxisID:'y',order:2},
+    {type:'line',label:'Tokens (ล้าน)',data:days.map(d=>+(d.tok/1e6).toFixed(3)),borderColor:acc2,backgroundColor:acc2,tension:.35,pointRadius:days.length>45?0:3,borderWidth:2,yAxisID:'y1',order:1}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:lg,tooltip:{callbacks:{title:i=>days[i[0].dataIndex].k,label:c=>c.dataset.yAxisID==='y'?` ค่าใช้จ่าย: ${fUsd(c.raw)}`:` Tokens: ${c.raw.toLocaleString('en-US')}M`,afterBody:i=>` requests: ${fInt(days[i[0].dataIndex].req)}`}}},
+      scales:{x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:14}},y:{beginAtZero:true,ticks:{callback:v=>'$'+v}},y1:{beginAtZero:true,position:'right',grid:{drawOnChartArea:false},ticks:{callback:v=>v+'M'}}}}});
+
+  // โมเดล
+  const byUsd=t.usd>0,mp=new Map();
+  for(const r of rows){if(r[7])continue;const k=label(r);mp.set(k,(mp.get(k)||0)+(byUsd?r[6]:r[3]+r[4]))}
+  let ent=[...mp.entries()].filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]);
+  if(ent.length>8){const rest=ent.slice(7).reduce((s,e)=>s+e[1],0);ent=ent.slice(0,7).concat([['อื่นๆ',rest]])}
+  $('#hModel').textContent=byUsd?'ตามค่าใช้จ่าย (USD)':'ทุกโมเดลฟรี — แสดงตามจำนวน tokens';
+  mk('cModel',{type:'doughnut',data:{labels:ent.map(e=>e[0]),datasets:[{data:ent.map(e=>e[1]),backgroundColor:ent.map((e,i)=>PAL[i%PAL.length]),borderColor:css('--card'),borderWidth:3,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{...lg,labels:{...lg.labels,font:{size:11}}},tooltip:{callbacks:{label:c=>` ${c.label}: ${byUsd?fUsd(c.raw):fTok(c.raw)+' tokens'}`}}}}});
+
+  mk('cComp',{type:'doughnut',data:{labels:['input ใหม่','อ่านจาก cache','output'],datasets:[{data:[t.fresh,t.cached,t.comp],backgroundColor:[acc,acc2,'#f59f00'],borderColor:css('--card'),borderWidth:3}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:lg,tooltip:{callbacks:{label:c=>` ${c.label}: ${fInt(c.raw)} (${t.total?(c.raw/t.total*100).toFixed(1):0}%)`}}}}});
+
+  const hr=Array(24).fill(0),byU=t.usd>0;
+  for(const r of rows){hr[new Date(r[0]).getHours()]+=byU?r[6]:(r[7]?0:1)}
+  $('#hHour').textContent=byU?'ค่าใช้จ่ายตามชั่วโมง (เวลาท้องถิ่น)':'จำนวน requests ตามชั่วโมง';
+  mk('cHour',{type:'bar',data:{labels:hr.map((_,i)=>p2(i)),datasets:[{data:hr.map(v=>+v.toFixed(4)),backgroundColor:acc2+'cc',hoverBackgroundColor:acc2,borderRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>i[0].label+':00 น.',label:c=>byU?' '+fUsd(c.raw):' '+fInt(c.raw)+' requests'}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{callback:v=>byU?'$'+v:v}}}}});
+}
+
+/* ───────── ข้อมูล / sync ───────── */
+async function load(){
+  const r=await fetch('/api/data',{cache:'no-store'});
+  D=await r.json();
+  D.models=D.models||[];
+  // รวม combo (โมเดล·provider) เข้า dropdown
+  const seen=new Map();for(const x of D.rows){const k=x[1]+'|'+x[2];if(!seen.has(k))seen.set(k,D.models[x[1]]+' · '+D.providers[x[2]])}
+  const sel=$('#combo'),cur=S.combo;
+  sel.innerHTML='<option value="all">ทุกโมเดล</option>'+[...seen.entries()].sort((a,b)=>a[1].localeCompare(b[1])).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('');
+  sel.value=seen.has(cur)?cur:'all';S.combo=sel.value;
+  $('#foot').innerHTML=`Cline Usage v${esc(D.meta.version||'')} • ค่าใช้จ่ายคำนวณจาก <code>costUsd ÷ ${nf.format(D.meta.divisor)}</code> (API ส่งหน่วย 1e-8 USD) • ข้อมูลเก็บที่ <code>${esc(D.meta.csv_path)}</code> • เวลาแสดงเป็นเขตเวลาของเครื่องคุณ`;
+  setChip(D.meta);render();
+}
+function setChip(m){
+  const chip=$('#chip'),txt=$('#chipTxt');chip.className='chip';
+  const b=$('#btnSync'),f=$('#btnFull');
+  if(m.syncing){chip.classList.add('busy');txt.textContent=`กำลังซิงก์… หน้า ${m.progress.page} (พบใหม่ ${fInt(m.progress.new)} แถว)`;b.disabled=f.disabled=true;b.innerHTML='<span class="spin">⟳</span> กำลังซิงก์'}
+  else{b.disabled=f.disabled=!m.has_key;b.innerHTML='⟳ ซิงก์ข้อมูล';
+    if(m.error){chip.classList.add('err');txt.textContent='ซิงก์ผิดพลาด'}
+    else if(m.last_sync){txt.textContent='ซิงก์ล่าสุด '+ago(m.last_sync)+(m.last_added!=null?` (+${fInt(m.last_added)} แถว)`:'')}
+    else txt.textContent=m.has_key?'ยังไม่เคยซิงก์ในรอบนี้':'ออฟไลน์ (ใช้ข้อมูลที่เซฟไว้)';}
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)}
+async function status(){const r=await fetch('/api/status',{cache:'no-store'});return r.json()}
+async function poll(){
+  try{
+    const s=await status();
+    if(s.syncing){setChip({...D.meta,...s});setTimeout(poll,800);return}
+    const was=busy;busy=false;await load();
+    if(was){s.error?toast('ซิงก์ไม่สำเร็จ'):toast(`ซิงก์เสร็จ • ใหม่ ${fInt(s.last_added||0)} แถว`)}
+  }catch(e){const c=$('#chip');if(!c)return;c.className='chip err';$('#chipTxt').textContent='ติดต่อโปรแกรมไม่ได้ (ปิดไปแล้ว?)'}
+}
+async function sync(full){
+  if(busy)return;
+  if(full&&!confirm('ล้าง cache แล้วดึงข้อมูลทั้งหมดใหม่?\nอาจใช้เวลาประมาณ 1 นาทีขึ้นไปตามจำนวนแถว'))return;
+  busy=true;
+  await fetch('/api/sync',{method:'POST',headers:{'Content-Type':'application/json','X-Cline-GUI':'1'},body:JSON.stringify({full:!!full})});
+  poll();
+}
+
+/* ───────── เหตุการณ์ ───────── */
+function syncPills(){
+  document.querySelectorAll('#pills .pill').forEach(p=>p.classList.toggle('on',p.dataset.p===S.period));
+  $('#customBox').style.display=S.period==='custom'?'inline':'none';
+}
+$('#pills').addEventListener('click',e=>{const p=e.target.closest('.pill');if(!p)return;S.period=p.dataset.p;store.set('period',S.period);syncPills();if(D)render()});
+$('#dFrom').onchange=e=>{S.from=e.target.value;D&&render()};
+$('#dTo').onchange=e=>{S.to=e.target.value;D&&render()};
+$('#combo').onchange=e=>{S.combo=e.target.value;render()};
+$('#paid').onchange=e=>{S.paid=e.target.checked;render()};
+$('#btnSync').onclick=()=>sync(false);
+$('#btnFull').onclick=()=>sync(true);
+$('#btnTheme').onclick=()=>{const n=document.documentElement.dataset.theme==='dark'?'light':'dark';setTheme(n);if(D)render()};
+function setTheme(n){document.documentElement.dataset.theme=n;store.set('theme',n);$('#btnTheme').textContent=n==='dark'?'☀️':'🌙'}
+$('#auto').onchange=e=>{store.set('auto',e.target.value);setAuto()};
+function setAuto(){clearInterval(autoTimer);const s=parseInt($('#auto').value,10);if(s>0)autoTimer=setInterval(()=>{if(D&&D.meta.has_key&&!busy)sync(false)},s*1000)}
+$('#btnCsv').onclick=()=>{
+  if(!D)return;const R=range(),rows=pick(R.from,R.to);
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const lines=['time_local,model,provider,prompt_tokens,cached_tokens,completion_tokens,total_tokens,cost_usd'];
+  for(const r of rows){const d=new Date(r[0]);lines.push([q(d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())),q(D.models[r[1]]),q(D.providers[r[2]]),r[3],r[5],r[4],r[3]+r[4],r[6].toFixed(8)].join(','))}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}));
+  a.download='cline_usage_'+S.period+'_'+dayKey(Date.now())+'.csv';document.body.appendChild(a);a.click();a.remove();toast('ส่งออก '+fInt(rows.length)+' แถวแล้ว');
+};
+
+/* ───────── heartbeat + ปิดโปรแกรม ───────── */
+// ให้เซิร์ฟเวอร์รู้ว่าแท็บยังเปิดอยู่ (แบบ .exe ไม่มีหน้าต่าง console จึงปิดตัวเองเมื่อปิดแท็บ)
+const ping=()=>fetch('/api/ping',{cache:'no-store'}).catch(()=>{const c=$('#chip');if(!c)return;c.className='chip err';$('#chipTxt').textContent='ติดต่อโปรแกรมไม่ได้ — เปิดโปรแกรมใหม่แล้วรีเฟรชหน้านี้'});
+setInterval(ping,5000);ping();
+addEventListener('pagehide',e=>{if(!e.persisted&&navigator.sendBeacon)navigator.sendBeacon('/api/bye')});
+addEventListener('pageshow',e=>{if(e.persisted)ping()});
+$('#btnQuit').onclick=async()=>{
+  if(!confirm('ปิดโปรแกรม Cline Usage ?'))return;
+  try{await fetch('/api/quit',{method:'POST',headers:{'X-Cline-GUI':'1'}})}catch(e){}
+  document.body.innerHTML='<div class="wrap"><div class="card empty" style="margin-top:80px"><div class="big">👋</div><h2>ปิดโปรแกรมแล้ว</h2><p>ปิดแท็บนี้ได้เลย — เปิด ClineUsage อีกครั้งเมื่ออยากดูใหม่</p></div></div>';
+};
+
+/* ───────── เริ่มต้น ───────── */
+(async()=>{
+  const th=store.get('theme',window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');setTheme(th);
+  $('#auto').value=store.get('auto','0');setAuto();syncPills();
+  try{await load();const s=await status();if(s.syncing){busy=true;poll()}}catch(e){$('#main').innerHTML='<div class="card empty"><div class="big">🔌</div><h2>เชื่อมต่อโปรแกรมไม่ได้</h2><p>เปิด cline_usage_gui.py ค้างไว้ แล้วรีเฟรชหน้านี้</p></div>'}
+  setInterval(()=>{if(D)setChip({...D.meta,...(D._st||{})})},30000);
+})();
+})();
+</script>
+</body>
+</html>

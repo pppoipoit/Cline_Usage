@@ -1,0 +1,19 @@
+# ข้อมูลส่วนตัว/ความลับ — ห้าม commit
+cline_api_key.txt
+data/
+*.csv
+
+# รายงานสรุปรอบการทำงาน (ไม่เก็บใน repo)
+reports/
+
+# build / cache
+build/
+dist/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+.venv38/
+venv/
