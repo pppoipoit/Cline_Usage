@@ -17,3 +17,13 @@ __pycache__/
 .venv/
 .venv38/
 venv/
+
+# รันไทม์ของ Windows + ไฟล์ระบบ — ไอซีโก/อัปเดต never เข้า git (binary ไปอยู่ที่ GitHub Releases เท่านั้น)
+release-win7/     # Windows 7 RC staging dir (บิลด์แล้วแต่ยังไม่ทดสอบบน Win7 จริง — ของเจ้าของโปรเจกต์, ไม่ใช่ไฟล์ขยะ)
+desktop.ini
+*.rar
+/ClineUsage.exe
+/ClineUsage-cli.exe
+/SHA256SUMS.txt
+/Cline.ico
+/notes-v2.2.0.md  # ย้ายแล้วเป็น docs/release-notes/v2.2.0.md

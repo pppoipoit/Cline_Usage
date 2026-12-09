@@ -71,7 +71,8 @@ flowchart LR
 
 | รายการ | สถานะ |
 |---|---|
-| รัน `.exe` บน **Windows จริง** (หน้าต่างไม่มี console, เปิดเบราว์เซอร์เริ่มต้น, SmartScreen) | ❌ ทดสอบแค่ภายใต้ Wine |
+| รัน `.exe` บน **Windows จริง** (หน้าต่างไม่มี console, เปิดเบราว์เซอร์เริ่มต้น, SmartScreen) | ✅ ผู้ดูแลโปรเจกต์ทดสอบบน Windows 10 จริงแล้ว (2026-12-09); ผลทดสอบภายใต้ Wine เก็บไว้เป็นประวัติอ้างอิง |
+| บิลด์/รันบน **Windows 7** ด้วย Python 3.8 | มีไบนารีบิลด์แล้วใน `release-win7/` (CPython 3.8.10 32-bit + PyInstaller 6.22.3, บิลด์บน Windows 11, เป้าหมาย Win7 SP1) แต่ **ยังไม่ได้รันบน Windows 7 จริง** — เผยแพร่เป็น pre-release `v2.2.0-win7-rc1` รอทดสอบบนเครื่อง Windows 7 จริง |
 | ยิง **API จริงของ Cline** (รูปแบบ response, ขนาด `limit`, ลำดับใหม่→เก่า) | ❌ ทดสอบกับ mock ที่เลียนแบบจากสคริปต์เดิมและข้อมูลที่ดึงไว้ |
 | ยอดเงินเทียบกับหน้า dashboard ของ Cline (ตัวหาร 1e8) | ❌ ยังไม่ได้เทียบ — ดู [ADR 0001](adr/0001-cost-unit.md) |
 | GitHub Actions workflow (`.github/workflows/ci.yml`) | ❌ ไม่เคยรันจริง |

@@ -6,7 +6,7 @@ Local dashboard for Cline (VS Code) usage & cost — totals by model, day & hour
 
 ![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white)
 ![OS](https://img.shields.io/badge/OS-Windows%2010%2F11-0078D6?logo=windows11&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-60%20passed%2C%201%20skipped-2EA043?logo=pytest&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-61%20passing-2EA043?logo=pytest&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-yellow?logo=opensourceinitiative&logoColor=white)
 [![Latest Release](https://img.shields.io/github/v/release/pppoipoit/Cline_Usage?label=Latest%20Release&color=2EA043&logo=github)](https://github.com/pppoipoit/Cline_Usage/releases/latest)
 
@@ -74,20 +74,21 @@ cline-usage/
 
 ## 🧪 Testing Status
 
-- `pytest`: **60 passed, 1 skipped** (61 total) on CPython 3.8.20 — the skipped test needs `openssl`, which is not installed on this machine
+- `pytest`: **61 passed** (61 total) on CPython 3.8.10 via `.venv38` — the suite previously skipped 1 test that needs `openssl`; Git for Windows' `openssl.exe` was put on `PATH` for that test session only, so all 61 now pass
 - `ruff`: clean · `vermin`: code targets Python ≥ 3.7 (compatible with the 3.8 target)
 - Validated against **17,481 real rows**: totals match an independent pandas calculation
 
 Honest caveats:
 
-- The `.exe` is **smoke-tested under Wine only — never on real Windows**
+- The `.exe` release (built with Python 3.12) is **verified by the project owner on real Windows 10 (2026-12-09)**. Earlier smoke tests ran under Wine; that result is kept as history, not erased.
+- A Windows 7 build (CPython 3.8) exists but is **UNTESTED on real Windows 7** — see the 🪟 Windows 7 section below.
 - The Cline API is tested with a **mock only — never against the real API**
 - The cost divisor (`costUsd ÷ 1e8 = USD`) is **not yet verified against the official Cline dashboard** — see [docs/adr/0001-cost-unit.md](docs/adr/0001-cost-unit.md)
-- GitHub Actions CI has **not been run yet**
+- GitHub Actions CI is **configured but not yet run on this repo** (first run is triggered by pushing v2.2.0)
 
 ## 🪟 Windows 7
 
-The code supports Python 3.8, but the released `.exe` is built with Python 3.12 → **Windows 10/11 only**. A Windows 7 build (Python 3.8) is documented in [docs/windows7-build.md](docs/windows7-build.md) but is **not released and untested on real Windows 7**.
+The code supports Python 3.8. A Windows 7 build exists (CPython 3.8.10 32-bit + PyInstaller 6.22.3, built on Windows 11, targets Win7 SP1) in `release-win7/` but is **UNTESTED on real Windows 7** — it is published as pre-release **v2.2.0-win7-rc1** (GitHub link added once published) and will be promoted to a full release only after testing on a real Windows 7 machine. See [docs/windows7-build.md](docs/windows7-build.md). The `.exe` in this release (built with Python 3.12) targets **Windows 10/11** only.
 
 ## 📄 License
 
