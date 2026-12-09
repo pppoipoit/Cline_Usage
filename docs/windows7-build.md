@@ -57,3 +57,15 @@ scripts\build.cmd --require-python 3.8
 
 - ไฟล์ `.exe` ในรอบ 2.2.0 ที่แนบมา (บิลด์ด้วย Python 3.12) **ใช้บน Windows 7 ไม่ได้** — Python 3.9+ ต้องการ Windows 8.1 ขึ้นไป ต้องบิลด์ใหม่ด้วย Python 3.8 ตามขั้นตอนข้างบน
 - การรองรับ 3.8 ต้องรักษาไว้: อย่าใช้ `argparse.BooleanOptionalAction`, `str.removeprefix`, `dict | dict`, `match`, `zoneinfo` ฯลฯ — ตรวจด้วย `vermin --no-tips --violations --target=3.8- src scripts packaging` (อยู่ใน CI)
+
+## สถานะไบลด์รอบนี้ (อัปเดต 2026-12-09)
+
+| ขั้นตอน | สถานะ |
+|---|---|
+| บิลด์ `.exe` สำหรับ Windows 7 (CPython 3.8.10 32-bit + PyInstaller 6.22.3) | ✅ บิลด์แล้ว (บน Windows 11, ไฟล์อยู่ใน `release-win7/`) |
+| ตรวจสอบ checksum ไฟล์ `.exe` | ✅ ตรงกับ `release-win7/SHA256SUMS.txt` |
+| แพ็กเป็น ZIP (`ClineUsage-v2.2.0-win7-UNTESTED.zip`) พร้อมไฟล์อ่านก่อนและรายงานบิลด์ | ✅ แล้ว (SHA-256 ของ ZIP: `4588867201E605E5F322CCF79E48EC2DCF5DE9340FA9833059CD2F51F1699E27`) |
+| คัดลอกรายงานบิลด์ไว้ใน repo (`docs/builds/win7-rc1-build-report.md`) | ✅ แล้ว (ไบนารีไม่ได้เก็บใน git) |
+| เผยแพร่เป็น GitHub pre-release `v2.2.0-win7-rc1` | ✅ แล้ว (ประเภท Pre-release, ไม่กระทบ "Latest" = v2.2.0) |
+| ทดสอบบน Windows 7 จริง | ⏳ รอการทดสอบบนเครื่อง Windows 7 SP1 จริง (เจ้าของโปรเจกต์) |
+| เลื่อนเป็น release เต็มรูปแบบ | ⏳ หลังทดสอบบน Win7 จริงแล้ว (ใช้ `--latest=false` เพื่อคง "Latest" ไว้ที่ v2.2.0) |

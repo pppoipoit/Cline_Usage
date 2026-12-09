@@ -88,7 +88,7 @@ Honest caveats:
 
 ## 🪟 Windows 7
 
-The code supports Python 3.8. A Windows 7 build exists (CPython 3.8.10 32-bit + PyInstaller 6.22.3, built on Windows 11, targets Win7 SP1) in `release-win7/` but is **UNTESTED on real Windows 7** — it is published as pre-release **v2.2.0-win7-rc1** (GitHub link added once published) and will be promoted to a full release only after testing on a real Windows 7 machine. See [docs/windows7-build.md](docs/windows7-build.md). The `.exe` in this release (built with Python 3.12) targets **Windows 10/11** only.
+The code supports Python 3.8. A Windows 7 build exists (CPython 3.8.10 32-bit + PyInstaller 6.22.3, built on Windows 11, targets Win7 SP1) in `release-win7/` but is **UNTESTED on real Windows 7** — it is published as pre-release [**v2.2.0-win7-rc1**](https://github.com/pppoipoit/Cline_Usage/releases/tag/v2.2.0-win7-rc1) and will be promoted to a full release only after testing on a real Windows 7 machine. See [docs/windows7-build.md](docs/windows7-build.md). The `.exe` in this release (built with Python 3.12) targets **Windows 10/11** only.
 
 ## 📄 License
 

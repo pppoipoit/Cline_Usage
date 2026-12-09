@@ -64,7 +64,7 @@ cline-usage/
 - ✅ ทดสอบกับข้อมูลจริง 17,481 แถว: ยอดตรงกับการคำนวณอิสระด้วย pandas
 
 - ✅ `.exe` release (สร้างด้วย Python 3.12) **ผู้ดูแลโปรเจกต์ทดสอบบน Windows 10 จริงแล้ว (2026-12-09)** ผลทดสอบเบื้องต้นภายใต้ Wine เก็บไว้เป็นประวัติการทดสอบ ไม่ได้ลบออก
-- 🪟 **Windows 7:** มีไบนารีบิลด์สำหรับ Windows 7 แล้ว (CPython 3.8.10 32-bit + PyInstaller 6.22.3, บิลด์บน Windows 11, เป้าหมายรันบน Win7 SP1) อยู่ในโฟลเดอร์ `release-win7/` แต่ **ยังไม่ได้ทดสอบบน Windows 7 จริง** — เผยแพร่เป็น pre-release `v2.2.0-win7-rc1` และจะเลื่อนเป็น release เต็มรูปแบบหลังจากทดสอบบนเครื่อง Windows 7 จริงแล้วเท่านั้น ดู [docs/windows7-build.md](docs/windows7-build.md) ไฟล์ `.exe` ใน release นี้ (สร้างด้วย Python 3.12) ใช้กับ Windows 10/11 เท่านั้น
+- 🪟 **Windows 7:** มีไบนารีบิลด์สำหรับ Windows 7 แล้ว (CPython 3.8.10 32-bit + PyInstaller 6.22.3, บิลด์บน Windows 11, เป้าหมายรันบน Win7 SP1) อยู่ในโฟลเดอร์ `release-win7/` แต่ **ยังไม่ได้ทดสอบบน Windows 7 จริง** — เผยแพร่เป็น pre-release [**v2.2.0-win7-rc1**](https://github.com/pppoipoit/Cline_Usage/releases/tag/v2.2.0-win7-rc1) และจะเลื่อนเป็น release เต็มรูปแบบหลังจากทดสอบบนเครื่อง Windows 7 จริงแล้วเท่านั้น ดู [docs/windows7-build.md](docs/windows7-build.md) ไฟล์ `.exe` ใน release นี้ (สร้างด้วย Python 3.12) ใช้กับ Windows 10/11 เท่านั้น
 - ⚠️ ยังทดสอบกับ **API จริงของ Cline แค่ mock เท่านั้น** — ยังไม่ยิง API จริง
 - ⚠️ ตัวหารค่าใช้จ่าย (`costUsd ÷ 1e8 = USD`) **ยังไม่ได้เทียบกับหน้า dashboard ของ Cline จริง** — ดู [docs/adr/0001-cost-unit.md](docs/adr/0001-cost-unit.md)
 - 🔧 GitHub Actions CI **เตรียมไฟล์ไว้แล้ว แต่ยังไม่เคยรันบน repo นี้** (รันครั้งแรกเมื่อ push v2.2.0)
