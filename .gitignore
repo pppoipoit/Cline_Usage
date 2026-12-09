@@ -19,7 +19,8 @@ __pycache__/
 venv/
 
 # รันไทม์ของ Windows + ไฟล์ระบบ — ไอซีโก/อัปเดต never เข้า git (binary ไปอยู่ที่ GitHub Releases เท่านั้น)
-release-win7/     # Windows 7 RC staging dir (บิลด์แล้วแต่ยังไม่ทดสอบบน Win7 จริง — ของเจ้าของโปรเจกต์, ไม่ใช่ไฟล์ขยะ)
+# Windows 7 RC staging dir (บิลด์แล้วแต่ยังไม่ทดสอบบน Win7 จริง — ของเจ้าของโปรเจกต์, ไม่ใช่ไฟล์ขยะ)
+release-win7/
 desktop.ini
 *.rar
 /ClineUsage.exe
